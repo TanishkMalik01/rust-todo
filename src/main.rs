@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::env;
+use std::env::{self, Args};
 
 #[derive(Debug, Serialize, Deserialize)]
 struct Todo {
@@ -30,7 +30,21 @@ fn list_todos(){
         }
     }
 }
+fn done_task(id:i32){
+  let mut todos = load_todos();
+        for todo in &mut todos{
+            if todo.id == id{
+                todo.done = true;
+            }
+        }
+        save_todos(&todos);}
+    
 
+fn delete_task(id:i32){
+    let mut todos = load_todos();
+    todos.retain(|todo| todo.id!=id);
+     save_todos(&todos);
+}
 fn main() {
     let args: Vec<String> = env::args().collect();
 
@@ -57,9 +71,17 @@ fn main() {
             save_todos(&todos);
             println!("Task added!");
         }
-        "list" => list_todos(),
-        "done" => println!("All the tasks done"),
-        "delete" => println!("The task is deleted!"),
+        "list" => { println!("We'll list all the tasks now! \n ");
+            list_todos()
+        }, 
+        "done" => {
+            let id = args[2].parse().unwrap();
+            println!("Marked the tasks done");
+            done_task(id);
+                    },
+        "delete" => {println!("The task is deleted!");
+                    let id = args[2].parse().unwrap();
+                    delete_task(id);},
         _ => println!("Unknown Command"),
     }
 }
